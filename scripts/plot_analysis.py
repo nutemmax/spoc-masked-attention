@@ -42,11 +42,10 @@ from crossing_utils import (
     get_float,
     get_int,
     grouped_mean_by_ntrain,
-    has_kappa_star_ancestor,
     infer_metadata,
     one_or_mixed,
     read_csv_rows,
-    sanitize_filename,
+    signature_output_dir,
     write_csv,
 )
 
@@ -194,14 +193,10 @@ def collect_rows(root: Path, extra_keys: list[str]) -> list[dict[str, Any]]:
     """
     Walk all summary.csv files under root, infer metadata from config,
     and return one dict per (summary_path, n_train) row.
-    Only summary.csv files under a kappa_star_* ancestor are included.
     """
     all_rows: list[dict[str, Any]] = []
 
     for summary_path in sorted(root.rglob("summary.csv")):
-        if not has_kappa_star_ancestor(summary_path):
-            continue
-
         rows = read_csv_rows(summary_path)
         if not rows:
             continue
@@ -355,9 +350,14 @@ def run_cosine_by_d(
         key = (str(r["config_signature"]), float(r["kappa_star"]))
         groups[key].append(r)
 
+    base_signatures = {base_config_signature(sig) for sig, _ in groups}
     for (sig, kappa_star), group_rows in sorted(groups.items()):
         title_meta = build_title_metadata(group_rows)
-        sig_dir = out / f"kappa_star_{str(kappa_star).replace('.', 'p')}"
+        base_sig = base_config_signature(sig)
+        family_dir = signature_output_dir(out, base_sig, base_signatures)
+        rank_dir = family_dir / f"kappa_star_{str(kappa_star).replace('.', 'p')}"
+        peer_signatures = [s for s, k in groups if k == kappa_star and base_config_signature(s) == base_sig]
+        sig_dir = signature_output_dir(rank_dir, sig, peer_signatures)
 
         for mask_label in sorted({str(r["mask_label"]) for r in group_rows}):
             plot_cosine_by_d_for_mask(
@@ -460,10 +460,15 @@ def run_cosine_mean_by_kappa(
     print("[cosine_mean_by_kappa] running...")
     out = output_dir / "cosine_mean_by_kappa"
     out.mkdir(parents=True, exist_ok=True)
-    title_meta = build_kappa_comparison_title(rows)
-    for mask_label in sorted({str(r["mask_label"]) for r in rows}):
-        plot_cosine_mean_for_mask(rows, mask_label, title_meta, out, no_title)
-        print(f"[cosine_mean_by_kappa] mask={mask_label} done")
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in rows:
+        groups[base_config_signature(str(row["config_signature"]))].append(row)
+    for base_sig, group_rows in sorted(groups.items()):
+        title_meta = build_kappa_comparison_title(group_rows)
+        sig_dir = signature_output_dir(out, base_sig, groups)
+        for mask_label in sorted({str(r["mask_label"]) for r in group_rows}):
+            plot_cosine_mean_for_mask(group_rows, mask_label, title_meta, sig_dir, no_title)
+            print(f"[cosine_mean_by_kappa] mask={mask_label} done")
     print(f"[cosine_mean_by_kappa] done -> {out}")
 
 
@@ -765,7 +770,7 @@ def run_crossings(
 
     for base_sig, sig_rows in sorted(base_groups.items()):
         title_meta = build_kappa_comparison_title(sig_rows)
-        sig_dir = out
+        sig_dir = signature_output_dir(out, base_sig, base_groups)
         _crossing_plots_for_signature(sig_rows, sig_dir, title_meta, no_title)
 
     print(f"[crossings] done -> {out}")
@@ -892,14 +897,16 @@ def run_losses(
         key = (str(r["config_signature"]), float(r["kappa_star"]))
         groups[key].append(r)
 
+    base_signatures = {base_config_signature(sig) for sig, _ in groups}
     for (sig, kappa_star), group_rows in sorted(groups.items()):
         title_meta = build_title_metadata(group_rows)
         kstr = str(kappa_star).replace(".", "p")
 
-        sig_dir = (
-            out
-            / f"kappa_star_{kstr}"
-        )
+        base_sig = base_config_signature(sig)
+        family_dir = signature_output_dir(out, base_sig, base_signatures)
+        rank_dir = family_dir / f"kappa_star_{kstr}"
+        peer_signatures = [s for s, k in groups if k == kappa_star and base_config_signature(s) == base_sig]
+        sig_dir = signature_output_dir(rank_dir, sig, peer_signatures)
 
         mask_labels = sorted({str(r["mask_label"]) for r in group_rows})
         ds = sorted({int(r["d"]) for r in group_rows})
@@ -1150,7 +1157,7 @@ def main() -> None:
         description="Run all analysis plots on aggregated results."
     )
     parser.add_argument("--root", type=str, required=True,
-                        help="Root directory containing kappa_star_* folders.")
+                        help="Root directory containing aggregated summary.csv files.")
     parser.add_argument("--output-dir", type=str, default=None,
                         help="Output directory. Defaults to <root>/analysis.")
     parser.add_argument("--no-title", action="store_true",

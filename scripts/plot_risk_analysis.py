@@ -37,10 +37,10 @@ from crossing_utils import (
     one_or_mixed,
     get_float,
     get_int,
-    has_kappa_star_ancestor,
     infer_metadata,
     read_csv_rows,
     sanitize_filename,
+    signature_output_dir,
 )
 
 # ---------------------------------------------------------------------
@@ -222,8 +222,6 @@ def build_title_metadata_without_kappa(rows: list[dict]) -> str:
 def collect_rows(root: Path) -> list[dict[str, Any]]:
     all_rows: list[dict[str, Any]] = []
     for summary_path in sorted(root.rglob("summary.csv")):
-        if not has_kappa_star_ancestor(summary_path):
-            continue
         rows = read_csv_rows(summary_path)
         if not rows:
             continue
@@ -866,9 +864,14 @@ def run(root: Path, output_dir: Path, no_title: bool) -> None:
         key = (str(r["config_signature"]), float(r["kappa_star"]))
         groups[key].append(r)
 
+    base_signatures = {base_config_signature(sig) for sig, _ in groups}
     for (sig, kappa_star), group_rows in sorted(groups.items()):
         title_meta = build_title_metadata(group_rows)
-        sig_dir = output_dir / f"kappa_star_{str(kappa_star).replace('.', 'p')}"
+        base_sig = base_config_signature(sig)
+        family_dir = signature_output_dir(output_dir, base_sig, base_signatures)
+        rank_dir = family_dir / f"kappa_star_{str(kappa_star).replace('.', 'p')}"
+        peer_signatures = [s for s, k in groups if k == kappa_star and base_config_signature(s) == base_sig]
+        sig_dir = signature_output_dir(rank_dir, sig, peer_signatures)
         sig_dir.mkdir(parents=True, exist_ok=True)
 
         masks = sorted({str(r["mask_label"]) for r in group_rows})
@@ -968,7 +971,8 @@ def run(root: Path, output_dir: Path, no_title: bool) -> None:
 
     for base_sig, sig_rows in sorted(sig_groups.items()):
         title_meta = build_title_metadata_without_kappa(sig_rows)
-        sig_dir = output_dir / sanitize_filename(base_sig)
+        sig_dir = (signature_output_dir(output_dir, base_sig, sig_groups)
+                   if len(sig_groups) > 1 else output_dir / sanitize_filename(base_sig))
 
         for mask_label in sorted({str(r["mask_label"]) for r in sig_rows}):
             plot_scatter_by_kappa(
@@ -992,7 +996,7 @@ def main() -> None:
         "--root",
         type=str,
         required=True,
-        help="Root directory containing kappa_star_* folders.",
+        help="Root directory containing aggregated summary.csv files.",
     )
     parser.add_argument(
         "--output-dir",

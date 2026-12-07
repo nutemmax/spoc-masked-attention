@@ -25,9 +25,9 @@ from crossing_utils import (
     get_float,
     get_int,
     grouped_mean_by_ntrain,
-    has_kappa_star_ancestor,
     infer_metadata,
     read_csv_rows,
+    signature_output_dir,
     write_csv,
 )
 
@@ -712,7 +712,7 @@ def main() -> None:
         "--root",
         type=str,
         required=True,
-        help="Root directory containing kappa_star_* folders.",
+        help="Root directory containing aggregated summary.csv files.",
     )
     parser.add_argument(
         "--output-dir",
@@ -734,10 +734,7 @@ def main() -> None:
     )
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    summary_paths = sorted(
-        p for p in root.rglob("summary.csv")
-        if has_kappa_star_ancestor(p)
-    )
+    summary_paths = sorted(root.rglob("summary.csv"))
 
     if not summary_paths:
         print(f"No summary.csv files found under {root}")
@@ -785,7 +782,7 @@ def main() -> None:
         base_groups[base_sig].append(row)
 
     for base_sig, group_rows in sorted(base_groups.items()):
-        group_dir = output_dir
+        group_dir = signature_output_dir(output_dir, base_sig, base_groups)
         make_plots(group_rows, group_dir, args.no_title)
 
     print(f"[done] Wrote per-sweep rows to: {per_sweep_path}")

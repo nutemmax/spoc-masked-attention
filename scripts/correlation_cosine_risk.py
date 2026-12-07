@@ -30,7 +30,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from crossing_utils import (
     get_float,
     get_int,
-    has_kappa_star_ancestor,
     infer_metadata,
     read_csv_rows,
     sanitize_filename,
@@ -118,9 +117,6 @@ def collect_rows(root: Path) -> list[dict[str, Any]]:
     all_rows: list[dict[str, Any]] = []
 
     for summary_path in sorted(root.rglob("summary.csv")):
-        if not has_kappa_star_ancestor(summary_path):
-            continue
-
         rows = read_csv_rows(summary_path)
         if not rows:
             continue
@@ -226,7 +222,7 @@ def main() -> None:
         "--root",
         type=str,
         required=True,
-        help="Root directory containing kappa_star_* folders.",
+        help="Root directory containing aggregated summary.csv files.",
     )
     parser.add_argument(
         "--output-dir",

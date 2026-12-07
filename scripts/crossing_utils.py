@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import math
 import re
 from collections import defaultdict
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -175,7 +177,7 @@ def one_or_mixed(rows: list[dict], key: str) -> Any:
 
 def resolve_r_star(raw: Any, d: int | None) -> int | None:
     if raw is None:
-        return None
+        return d
     if isinstance(raw, str) and raw.lower() == "d":
         return d
     try:
@@ -302,7 +304,20 @@ def sanitize_filename(s: str, max_len: int = 120) -> str:
         .replace(",", "_")
     )
     cleaned = re.sub(r"_+", "_", cleaned)
-    return cleaned[:max_len] if len(cleaned) > max_len else cleaned
+    if len(cleaned) <= max_len:
+        return cleaned
+    digest = hashlib.sha256(str(s).encode("utf-8")).hexdigest()[:12]
+    suffix = f"__{digest}"
+    if max_len <= len(suffix):
+        return digest[:max_len]
+    return cleaned[:max_len - len(suffix)] + suffix
+
+
+def signature_output_dir(output_dir: Path, signature: str, signatures: Iterable[str]) -> Path:
+    if len(set(signatures)) <= 1:
+        return output_dir
+    digest = hashlib.sha256(signature.encode("utf-8")).hexdigest()[:12]
+    return output_dir / f"{sanitize_filename(signature)[:80]}__{digest}"
 
 
 def group_teacher_signature(
@@ -476,7 +491,8 @@ def infer_metadata(summary_path: Path, rows: list[dict[str, str]]) -> dict[str, 
         normalize_sqrt_d = model_cfg.get("normalize_sqrt_d")
         dtype = model_cfg.get("dtype")
 
-        r_star = resolve_r_star(teacher_cfg.get("r_star"), int(d) if d is not None else None)
+        if teacher_cfg or data_model == "teacher_attention":
+            r_star = resolve_r_star(teacher_cfg.get("r_star"), int(d) if d is not None else None)
         beta_star = teacher_cfg.get("beta_star")
         teacher_init = teacher_cfg.get("init")
         sigma_star = teacher_cfg.get("sigma_star")
