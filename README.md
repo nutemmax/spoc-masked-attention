@@ -4,10 +4,15 @@ Code for Emma Anastassova's Spring 2026 semester project at EPFL's
 [Statistical Physics of Computation Laboratory](https://www.epfl.ch/labs/spoc/),
 supervised by Vittorio Erba, Fabrizio Boncoraglio, and Prof. Lenka Zdeborová.
 
-The project studies masked token reconstruction with tied single-head attention
-in a synthetic teacher–student model. Experiments compare five masking schemes
-and measure teacher recovery, generalization, and sample complexity as dimension
-and teacher rank vary. See the [project report](docs/report.pdf).
+The project combines theoretical and numerical analysis of masked reconstruction
+in a teacher–student model with tied single-head attention. It asks how sample
+size, dimension, teacher rank, and masking affect recovery and generalization.
+
+The theoretical analysis expresses the high-dimensional reconstruction loss
+through scalar trace observables. Experiments compare five masking schemes.
+Future work aims to derive low-dimensional equations for generalization using
+replica methods from statistical physics, inspired by Boncoraglio et al.
+See the [project report](docs/report.pdf).
 
 ## Run locally
 
