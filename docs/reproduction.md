@@ -1,7 +1,7 @@
 # Reproduce experiments and analyses
 
 Run commands from the repository root with the environment from the README active.
-The saved figures are in `overleaf/`. Raw cluster runs and sweep tables are not
+The saved figures are in `plots/`. Raw cluster runs and sweep tables are not
 included, so reproducing report figures requires those artifacts or new runs.
 
 ## Run and aggregate

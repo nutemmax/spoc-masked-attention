@@ -40,15 +40,15 @@ Thumbs.db
 # Experiment outputs
 results/**/*.npy
 results/**/*.pt
-overleaf/**/*.npy
-overleaf/**/*.pt
-overleaf/**/*.csv
-overleaf/**/*.json
-overleaf/**/ntrain_*/
-overleaf/**/**/ntrain_*/
-overleaf/**/**/**/ntrain_*/
-overleaf/**/**/**/**/ntrain_*/
-overleaf/**/**/**/**/**/ntrain_*/
+plots/**/*.npy
+plots/**/*.pt
+plots/**/*.csv
+plots/**/*.json
+plots/**/ntrain_*/
+plots/**/**/ntrain_*/
+plots/**/**/**/ntrain_*/
+plots/**/**/**/**/ntrain_*/
+plots/**/**/**/**/**/ntrain_*/
 *.npy
 *.pt
 

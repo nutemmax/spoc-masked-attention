@@ -2,9 +2,9 @@ from pathlib import Path
 import random
 
 ROOT = Path(".").resolve()
-OVERLEAF = ROOT / "overleaf" / "analysis"
+PLOTS = ROOT / "plots" / "analysis"
 
-NO_DESCEND = {"results", "logs", "configs", "overleaf"}
+NO_DESCEND = {"results", "logs", "configs", "plots"}
 
 IGNORE = {
     ".git",
@@ -92,4 +92,4 @@ def tree(path: Path, prefix: str = "", is_root: bool = True) -> None:
 
 
 if __name__ == "__main__":
-    tree(OVERLEAF)
+    tree(PLOTS)

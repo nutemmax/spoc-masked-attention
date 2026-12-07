@@ -38,7 +38,7 @@ full experiments.
 | `scripts/` | Experiment, aggregation, and plotting entrypoints. |
 | `slurm/` | Cluster environment setup, jobs, and sweep submission. |
 | `notebooks/` | Spectral and regularization analyses. |
-| `overleaf/` | Saved report and presentation figures. |
+| `plots/` | Saved report and presentation figures. |
 | `docs/` | Final report and reproduction instructions. |
 | `tests/` | CPU workflow and regression checks. |
 
