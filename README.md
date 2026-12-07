@@ -26,7 +26,7 @@ python scripts/run_experiment.py --config configs/examples/cpu_smoke.yaml
 ```
 
 The small CPU example saves metrics, training history, weights, and plots under
-`results/cpu-smoke/`. It checks the workflow; it does not reproduce the report's
+`results/cpu-smoke/`. It checks the workflow without reproducing the report's
 full experiments.
 
 ## Repository structure
