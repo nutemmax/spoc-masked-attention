@@ -32,7 +32,7 @@ full experiments.
 | `configs/` | Experiment settings and a small CPU example. |
 | `scripts/` | Experiment, aggregation, and plotting entrypoints. |
 | `slurm/` | Cluster environment setup, jobs, and sweep submission. |
-| `notebooks/` | Spectral, regularization, and earlier covariance analyses. |
+| `notebooks/` | Spectral and regularization analyses. |
 | `overleaf/` | Saved report and presentation figures. |
 | `docs/` | Final report and reproduction instructions. |
 | `tests/` | CPU workflow and regression checks. |
