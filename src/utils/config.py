@@ -123,6 +123,8 @@ def apply_overrides(config: dict,
 
     if alpha is not None:
         updated["training"]["alpha"] = float(alpha)
+        if n_train is None:
+            updated["training"]["n_train"] = None
     if n_train is not None:
         updated["training"]["n_train"] = int(n_train)
     if seed is not None:

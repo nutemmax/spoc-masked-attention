@@ -1,11 +1,11 @@
 from __future__ import annotations
+import argparse
 import copy
 import itertools
 from pathlib import Path
 import yaml
 
 OUTPUT_DIR = Path("configs/teacher_attention/low-rank_kappa0p2_lambda0p05/d175-200/")
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 BASE_CONFIG = {
     "experiment": {
         "save_root": "results/teacher-attention/individual",
@@ -151,6 +151,12 @@ def keep_chessboard(index_tuple: tuple[int, ...]) -> bool:
     return sum(index_tuple) % 2 == 0
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Generate the teacher-attention configuration grid.")
+    parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
+    args = parser.parse_args()
+    output_dir = args.output_dir
+    output_dir.mkdir(parents=True, exist_ok=True)
+
     use_chessboard = False
     tie_r_to_d = False
 
@@ -320,11 +326,11 @@ def main() -> None:
                 pca_n_components=pca_n_components,
             )
 
-            output_path = OUTPUT_DIR / f"{config_name}.yaml"
+            output_path = output_dir / f"{config_name}.yaml"
             with open(output_path, "w", encoding="utf-8") as f:
                 yaml.safe_dump(config, f, sort_keys=False)
             count += 1
-    print(f"Generated {count} configs in {OUTPUT_DIR}")
+    print(f"Generated {count} configs in {output_dir}")
 
 
 if __name__ == "__main__":

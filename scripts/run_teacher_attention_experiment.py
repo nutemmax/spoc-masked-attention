@@ -621,6 +621,7 @@ def run_experiment(config: dict) -> dict:
         )
 
         pca_model = fit_pca(X_train_np, n_components=pca_n_components)
+        pca_n_components = int(pca_model["n_components"])
         pca_train_loss = evaluate_pca(
             X=X_train_np,
             mask_indices=mask_train_np,
@@ -851,6 +852,7 @@ def save_experiment_outputs(results: dict, run_dir: Path) -> None:
 
     save_json(results["config"], run_dir / f"config__{suffix}.json")
     save_json(results["metrics"], run_dir / f"metrics__{suffix}.json")
+    save_json(results["history"], run_dir / f"history__{suffix}.json")
 
     np.save(run_dir / f"W__{suffix}.npy", results["W"])
     np.save(run_dir / f"S__{suffix}.npy", results["S"])
