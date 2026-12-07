@@ -1,5 +1,4 @@
 #!/bin/bash
-#SBATCH --mail-user=emma.anastassova@epfl.ch
 #SBATCH --output=logs/grids/kappa0p2-new/teacher_grids_%A_%a.out
 #SBATCH --error=logs/grids/kappa0p2-new/teacher_grids_%A_%a.err
 #SBATCH --mail-type=FAIL
@@ -7,12 +6,12 @@
 
 set -euo pipefail
 
-PROJECT_DIR=/home/anastass/spoc-masked-attention
-cd "$PROJECT_DIR"
+PROJECT_DIR="${PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}}"
+source "$PROJECT_DIR/slurm/environment.sh"
 
-mkdir -p logs/grids
+mkdir -p logs/kappa0p2/d175-200 logs/grids/kappa0p2-new
 
-CONFIG_DIR="/home/anastass/spoc-masked-attention/configs/teacher_attention/low-rank_kappa0p2_lambda0p05/d175-200/"
+CONFIG_DIR="${1:-${CONFIG_DIR:-configs/teacher_attention/low-rank_kappa0p2_lambda0p05/d175-200}}"
 
 if [ ! -d "$CONFIG_DIR" ]; then
   echo "Config directory does not exist: $CONFIG_DIR"
@@ -33,5 +32,5 @@ echo "Number of configs: ${#CONFIGS[@]}"
 
 for config in "${CONFIGS[@]}"; do
   echo "Submitting n_train sweep for $config"
-  sbatch slurm/quadratic_ntrain.sh "$config"
+  sbatch --chdir="$PROJECT_DIR" "slurm/sweep_quadratic_samples.sh" "$config"
 done

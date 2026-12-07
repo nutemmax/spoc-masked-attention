@@ -5,84 +5,89 @@
 #SBATCH --partition=academic
 #SBATCH --time=24:00:00
 #SBATCH --cpus-per-task=1
-#SBATCH --mail-user=emma.anastassova@epfl.ch
 #SBATCH --mail-type=FAIL
 #SBATCH --mem=5G
 #SBATCH --array=0-9
 set -euo pipefail
 
-CONFIG_PATH=$1
-# CONFIG_PATH="/home/anastass/spoc-masked-attention/configs/teacher_attention/tests-lambda-scaling-kappa0p4/d200"
+PROJECT_DIR="${PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}}"
+source "$PROJECT_DIR/slurm/environment.sh"
+
+CONFIG_PATH="${1:?Usage: bash slurm/sweep_regularization.sh CONFIG.yaml}"
 
 
 # ====== READ CONFIG INFO ======
-ITERS=$(python - <<EOF
+ITERS=$("$PYTHON" - "$CONFIG_PATH" <<'PY'
+import sys
 import yaml
-with open("$CONFIG_PATH", "r") as f:
+with open(sys.argv[1], "r") as f:
     config = yaml.safe_load(f)
 print(config["training"]["n_steps"])
-EOF
+PY
 )
 
-MASKING_STRATEGY=$(python - <<EOF
+MASKING_STRATEGY=$("$PYTHON" - "$CONFIG_PATH" <<'PY'
+import sys
 import yaml
-with open("$CONFIG_PATH", "r") as f:
+with open(sys.argv[1], "r") as f:
     config = yaml.safe_load(f)
 print(config["data"]["masking_strategy"])
-EOF
+PY
 )
 
-TEACHER_INIT=$(python - <<EOF
+TEACHER_INIT=$("$PYTHON" - "$CONFIG_PATH" <<'PY'
+import sys
 import yaml
-with open("$CONFIG_PATH", "r") as f:
+with open(sys.argv[1], "r") as f:
     config = yaml.safe_load(f)
 print(config["teacher"]["init"])
-EOF
+PY
 )
 
-R_STAR=$(python - <<EOF
+R_STAR=$("$PYTHON" - "$CONFIG_PATH" <<'PY'
+import sys
 import yaml
-with open("$CONFIG_PATH", "r") as f:
+with open(sys.argv[1], "r") as f:
     config = yaml.safe_load(f)
 r_star = config["teacher"]["r_star"]
 print("d" if r_star is None else r_star)
-EOF
+PY
 )
 
-BETA_STAR=$(python - <<EOF
+BETA_STAR=$("$PYTHON" - "$CONFIG_PATH" <<'PY'
+import sys
 import yaml
-with open("$CONFIG_PATH", "r") as f:
+with open(sys.argv[1], "r") as f:
     config = yaml.safe_load(f)
 print(config["teacher"]["beta_star"])
-EOF
+PY
+)
+
+KAPPA_STAR=$("$PYTHON" - "$CONFIG_PATH" <<'PY'
+import sys
+import yaml
+with open(sys.argv[1], "r") as f:
+    config = yaml.safe_load(f)
+d = int(config["data"]["d"])
+r_star = config["teacher"]["r_star"]
+r_star = d if r_star is None or r_star == "d" else int(r_star)
+print(f"{r_star / d:.6g}".replace(".", "p"))
+PY
 )
 
 # ====== CONFIG ======
 CONFIG_NAME=$(basename "$CONFIG_PATH" .yaml)
-SWEEP_TIMESTAMP=${SLURM_ARRAY_JOB_ID:-$SLURM_JOB_ID}
-SEED=42
-SWEEP_DIR_REL="results/teacher-attention/iter_${ITERS}/lambda-scaling-test-kappa0p4/${CONFIG_NAME}/${CONFIG_NAME}_seed_${SEED}_${SWEEP_TIMESTAMP}"
-NTRAIN_CSV="25,100,200,500,1000,2000,5000,10000,20000,40000"
+SWEEP_TIMESTAMP=${SLURM_ARRAY_JOB_ID:-${SLURM_JOB_ID:-$(date +%Y%m%d-%H%M%S)}}
+SEED=${SEED:-42}
+SWEEP_DIR_REL="${SAVE_ROOT:-results/teacher-attention/iter_${ITERS}/lambda-scaling-test-kappa${KAPPA_STAR}/${CONFIG_NAME}/${CONFIG_NAME}_seed_${SEED}_${SWEEP_TIMESTAMP}}"
+NTRAIN_CSV="${NTRAIN_CSV:-25,100,200,500,1000,2000,5000,10000,20000,40000}"
 
-
-# ====== SETUP ======
-PROJECT_DIR=/home/anastass/spoc-masked-attention
-cd "$PROJECT_DIR"
-
-module purge
-module load gcc/13.2.0
-module load python/3.11.7
-source .venv/bin/activate
-
-export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
-export MKL_NUM_THREADS=$SLURM_CPUS_PER_TASK
-export OPENBLAS_NUM_THREADS=$SLURM_CPUS_PER_TASK
 
 # ====== SELECT VALUE ======
 IFS=',' read -ra NTRAINS <<< "$NTRAIN_CSV"
 TASK_ID=${SLURM_ARRAY_TASK_ID:-0}
 
-if [ "$TASK_ID" -ge "${#NTRAINS[@]}" ]; then
+if ! [[ "$TASK_ID" =~ ^[0-9]+$ ]] || [ "$TASK_ID" -ge "${#NTRAINS[@]}" ]; then
   echo "Invalid TASK_ID=$TASK_ID"
   exit 1
 fi
@@ -101,7 +106,7 @@ echo "task:         $TASK_ID"
 echo "Saving under: $SWEEP_DIR_REL"
 
 # ====== RUN ======
-python -u scripts/run_teacher_attention_experiment.py \
+"$PYTHON" -u scripts/run_teacher_attention_experiment.py \
   --config "$CONFIG_PATH" \
   --n-train "$NTRAIN" \
   --seed "$SEED" \

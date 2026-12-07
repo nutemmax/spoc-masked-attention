@@ -1,5 +1,4 @@
 #!/bin/bash
-#SBATCH --mail-user=emma.anastassova@epfl.ch
 #SBATCH --output=logs/grids/kappa_0p4/d25-50_kappa0p4_teacher_%A_%a.out
 #SBATCH --error=logs/grids/kappa_0p4/d25-50_kappa0p4_teacher_%A_%a.err
 #SBATCH --mail-type=FAIL
@@ -7,12 +6,12 @@
 
 set -euo pipefail
 
-PROJECT_DIR=/home/anastass/spoc-masked-attention
-cd "$PROJECT_DIR"
+PROJECT_DIR="${PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}}"
+source "$PROJECT_DIR/slurm/environment.sh"
 
-mkdir -p logs/grids
+mkdir -p logs/test-lambda-scaling-maskrandom-kappa0p4 logs/grids/kappa_0p4
 
-CONFIG_DIR="/home/anastass/spoc-masked-attention/configs/teacher_attention/tests-lambda-scaling_kappa0p4/d25-50"
+CONFIG_DIR="${1:-${CONFIG_DIR:-configs/teacher_attention/tests-lambda-scaling_kappa0p4/d25-50}}"
 
 if [ ! -d "$CONFIG_DIR" ]; then
   echo "Config directory does not exist: $CONFIG_DIR"
@@ -33,5 +32,5 @@ echo "Number of configs: ${#CONFIGS[@]}"
 
 for config in "${CONFIGS[@]}"; do
   echo "Submitting n_train sweep for $config"
-  sbatch slurm/test_lambda_teacher_attention.sh "$config"
+  sbatch --chdir="$PROJECT_DIR" "slurm/sweep_regularization.sh" "$config"
 done
