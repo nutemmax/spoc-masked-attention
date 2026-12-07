@@ -54,6 +54,12 @@ overleaf/**/**/**/**/**/ntrain_*/
 
 # Pytest
 .pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.audit/
+.env
+.env.*
 
 
 # Temporary files
