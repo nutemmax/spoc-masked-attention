@@ -11,15 +11,27 @@ source "$PROJECT_DIR/slurm/environment.sh"
 
 mkdir -p logs/test-lambda-scaling-maskrandom-kappa0p4 logs/grids/kappa_0p4
 
-CONFIG_DIR="${1:-${CONFIG_DIR:-configs/teacher_attention/tests-lambda-scaling_kappa0p4/d25-50}}"
+if [ "$#" -gt 0 ] || [ -n "${CONFIG_DIR:-}" ] || [ -n "${CONFIG_GLOB:-}" ]; then
+  CONFIG_PATTERNS=("${2:-${CONFIG_GLOB:-*.yaml}}")
+else
+  CONFIG_PATTERNS=("random_d25_r10_rstar10_scaled_lambda0p025.yaml" "random_d25_r10_rstar10_scaled_lambda0p05.yaml" "random_d50_r20_rstar20_scaled_lambda0p025.yaml" "random_d50_r20_rstar20_scaled_lambda0p05.yaml")
+fi
+CONFIG_DIR="${1:-${CONFIG_DIR:-configs/teacher_attention}}"
 
 if [ ! -d "$CONFIG_DIR" ]; then
   echo "Config directory does not exist: $CONFIG_DIR"
   exit 1
 fi
 
-shopt -s nullglob
-CONFIGS=("$CONFIG_DIR"/*.yaml)
+CONFIGS=()
+while IFS= read -r -d '' config; do
+  for pattern in "${CONFIG_PATTERNS[@]}"; do
+    if [[ "${config##*/}" == $pattern ]]; then
+      CONFIGS+=("$config")
+      break
+    fi
+  done
+done < <(find "$CONFIG_DIR" -maxdepth 2 -type f -name '*.yaml' -print0)
 
 if [ "${#CONFIGS[@]}" -eq 0 ]; then
   echo "No yaml configs found in: $CONFIG_DIR"

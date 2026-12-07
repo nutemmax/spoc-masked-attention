@@ -9,11 +9,11 @@ from unittest.mock import patch
 
 import matplotlib.pyplot as plt
 
-from scripts import correlation_cosine_risk as correlations
+from scripts import correlate_recovery_and_risk as correlations
 from scripts import crossing_utils
-from scripts import plot_analysis as analysis
-from scripts import plot_loss_crossing_analysis as loss_crossings
-from scripts import plot_risk_analysis as risk
+from scripts import plot_teacher_recovery as analysis
+from scripts import plot_recovery_thresholds as loss_crossings
+from scripts import plot_generalization as risk
 
 
 class AnalysisTests(unittest.TestCase):

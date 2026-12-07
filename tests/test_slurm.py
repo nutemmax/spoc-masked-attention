@@ -88,6 +88,38 @@ class SlurmScriptTests(unittest.TestCase):
                 self.assertEqual(args, [f"--chdir={self.project}", f"slurm/{worker}", str(self.config)])
                 self.assertTrue((self.project / args[1]).is_file())
 
+    def test_scheduler_searches_one_folder_and_filters_basenames(self):
+        child = self.config_dir / "child folder"
+        child.mkdir()
+        shutil.copy(self.config, child / "experiment child.yaml")
+        shutil.copy(self.config, child / "ignored.yaml")
+        deep = child / "too deep"
+        deep.mkdir()
+        shutil.copy(self.config, deep / "experiment deep.yaml")
+        binary_dir = self.base / "bin"
+        binary_dir.mkdir()
+        shutil.copy(self.fake, binary_dir / "sbatch")
+        self.env["PATH"] = str(binary_dir) + os.pathsep + self.env["PATH"]
+        result = self.run_script("submit_sample_size_sweeps.sh", self.config_dir, "experiment*.yaml")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        selected = {Path(args[-1]).name for args in self.calls()}
+        self.assertEqual(selected, {self.config.name, "experiment child.yaml"})
+
+    def test_default_scheduler_selections_preserve_original_grids(self):
+        shutil.copytree(ROOT / "configs/teacher_attention", self.project / "configs/teacher_attention")
+        binary_dir = self.base / "bin"
+        binary_dir.mkdir()
+        shutil.copy(self.fake, binary_dir / "sbatch")
+        self.env["PATH"] = str(binary_dir) + os.pathsep + self.env["PATH"]
+        for name, expected_count in (("submit_sample_size_sweeps.sh", 10), ("submit_regularization_sweeps.sh", 4)):
+            with self.subTest(name=name):
+                before = len(self.calls()) if self.capture.exists() else 0
+                result = self.run_script(name)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                calls = self.calls()[before:]
+                self.assertEqual(len(calls), expected_count)
+                self.assertTrue(all((self.project / args[-1]).is_file() for args in calls))
+
     def test_analysis_uses_existing_analysis_entrypoints(self):
         result = self.run_script("analyze_sweeps.sh", self.base / "sweeps with spaces")
         self.assertEqual(result.returncode, 0, result.stderr)

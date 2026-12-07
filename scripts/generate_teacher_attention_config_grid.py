@@ -5,7 +5,7 @@ import itertools
 from pathlib import Path
 import yaml
 
-OUTPUT_DIR = Path("configs/teacher_attention/low-rank_kappa0p2_lambda0p05/d175-200/")
+OUTPUT_DIR = Path("configs/teacher_attention")
 BASE_CONFIG = {
     "experiment": {
         "save_root": "results/teacher-attention/individual",
@@ -73,20 +73,10 @@ def active_sigma_values(teacher_init: str, sigma_stars: list[float]) -> list[flo
 
 
 def format_masking_name(masking_strategy: str, masks_per_sample: int = 1) -> str:
-    masking_strategy = str(masking_strategy)
-    if masking_strategy == "random":
-        if int(masks_per_sample) == 1:
-            return "maskrandom"
-        return f"maskrandom_k{int(masks_per_sample)}"
-
-    if masking_strategy == "k_random":
-        return f"maskrandom_k{int(masks_per_sample)}"
-    if masking_strategy == "all":
-        return "maskall"
-    if masking_strategy == "multi_random":
-        return f"maskmulti_k{int(masks_per_sample)}"
-    if masking_strategy == "last":
-        return "masklast"
+    if masking_strategy in {"random", "last", "all"}:
+        return masking_strategy
+    if masking_strategy in {"k_random", "multi_random"}:
+        return f"{masking_strategy}{int(masks_per_sample)}"
     raise ValueError(f"Unknown masking_strategy: {masking_strategy}")
 
 
@@ -125,25 +115,29 @@ def build_config_name(
     n_steps: int,
     pca_n_components: int | None,
 ) -> str:
+    init_name = {"standard_gaussian": "standard", "scaled_gaussian": "scaled"}[teacher_init]
     parts = [
         format_masking_name(masking_strategy, masks_per_sample),
-        f"r_{r}",
-        f"rstar_{format_r_star(r_star)}",
-        f"sigstar_{format_float(sigma_star)}",
-    ]
-    parts.extend([
-        f"bstar_{format_float(beta_star)}",
-        f"beta_{format_float(beta)}",
         f"d{d}",
-        f"T{T}",
+        f"r{r}",
+        f"rstar{format_r_star(r_star)}",
+        init_name,
         f"lambda{format_float(lambda_reg)}",
-        f"lr{format_float(learning_rate)}",
-        f"iter{n_steps}",
-    ])
-
-    if pca_n_components is not None:
+    ]
+    for value, default, label in [
+        (sigma_star, 1.0, "sigma"),
+        (beta_star, 1.0, "bstar"),
+        (beta, 1.0, "beta"),
+        (T, 5, "T"),
+        (learning_rate, 0.001, "lr"),
+        (n_steps, 5000, "steps"),
+    ]:
+        if value != default:
+            parts.append(f"{label}{format_float(value)}")
+    if pca_n_components is None:
+        parts.append("pca-auto")
+    elif pca_n_components != r:
         parts.append(f"pca{pca_n_components}")
-
     return "_".join(parts)
 
 
@@ -326,7 +320,9 @@ def main() -> None:
                 pca_n_components=pca_n_components,
             )
 
-            output_path = output_dir / f"{config_name}.yaml"
+            strategy_dir = output_dir / masking_strategy
+            strategy_dir.mkdir(parents=True, exist_ok=True)
+            output_path = strategy_dir / f"{config_name}.yaml"
             with open(output_path, "w", encoding="utf-8") as f:
                 yaml.safe_dump(config, f, sort_keys=False)
             count += 1

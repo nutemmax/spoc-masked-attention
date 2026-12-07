@@ -13,7 +13,7 @@ set -euo pipefail
 PROJECT_DIR="${PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}}"
 source "$PROJECT_DIR/slurm/environment.sh"
 
-CONFIG_PATH="${1:-${CONFIG_PATH:-configs/default-teacher-attention-maskrandom_lambda_scaling.yaml}}"
+CONFIG_PATH="${1:-${CONFIG_PATH:-configs/teacher_attention/default.yaml}}"
 NTRAIN=${NTRAIN:-1000}
 SEED=${SEED:-42}
 
