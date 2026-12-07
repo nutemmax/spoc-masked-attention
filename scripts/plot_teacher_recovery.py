@@ -1,7 +1,7 @@
 # scripts/plot_teacher_recovery.py
 """
 Single entry point for all analysis plots.
-Run after aggregate_teacher_attention_sweep.py has been run on your results.
+Run after aggregate_sweep.py has been run on your results.
 
 Usage:
     python scripts/plot_teacher_recovery.py \
@@ -28,10 +28,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-# make sure scripts/ is on the path so crossing_utils is importable
+# make sure scripts/ is on the path so analysis_utils is importable
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from crossing_utils import (
+from analysis_utils import (
     build_kappa_comparison_title,
     build_title_metadata,
     crossing_columns,
@@ -1183,7 +1183,7 @@ def main() -> None:
     print(f"Loaded {len(rows)} records.")
 
     if not rows:
-        print("No data found. Did you run aggregate_teacher_attention_sweep.py first?")
+        print("No data found. Did you run aggregate_sweep.py first?")
         return
 
     if not args.skip_cosine_by_d:

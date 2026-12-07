@@ -10,7 +10,7 @@ from unittest.mock import patch
 import matplotlib.pyplot as plt
 
 from scripts import correlate_recovery_and_risk as correlations
-from scripts import crossing_utils
+from scripts import analysis_utils
 from scripts import plot_teacher_recovery as analysis
 from scripts import plot_recovery_thresholds as loss_crossings
 from scripts import plot_generalization as risk
@@ -55,17 +55,17 @@ class AnalysisTests(unittest.TestCase):
 
     def test_long_signature_filenames_preserve_identity(self):
         prefix = "same_experiment_" * 15
-        first = crossing_utils.sanitize_filename(prefix + "lambda=0.05")
-        second = crossing_utils.sanitize_filename(prefix + "lambda=0.1")
+        first = analysis_utils.sanitize_filename(prefix + "lambda=0.05")
+        second = analysis_utils.sanitize_filename(prefix + "lambda=0.1")
         self.assertNotEqual(first, second)
         self.assertLessEqual(len(first), 120)
         self.assertTrue(first.startswith("same_experiment_"))
-        self.assertEqual(first, crossing_utils.sanitize_filename(prefix + "lambda=0.05"))
+        self.assertEqual(first, analysis_utils.sanitize_filename(prefix + "lambda=0.05"))
 
     def test_teacher_rank_default_matches_runner(self):
         for name, rank in [("null", None), ("symbolic", "d")]:
             path = self.write_sweep(name, r_star=rank)
-            metadata = crossing_utils.infer_metadata(path, crossing_utils.read_csv_rows(path))
+            metadata = analysis_utils.infer_metadata(path, analysis_utils.read_csv_rows(path))
             self.assertEqual(metadata["r_star"], 4)
             self.assertEqual(metadata["kappa_star"], 1.0)
 
@@ -77,7 +77,7 @@ class AnalysisTests(unittest.TestCase):
 
     def test_fixed_covariance_is_not_treated_as_a_teacher(self):
         path = self.write_sweep("fixed_covariance", data_model="fixed_sigma")
-        self.assertIsNone(crossing_utils.infer_metadata(path, crossing_utils.read_csv_rows(path)))
+        self.assertIsNone(analysis_utils.infer_metadata(path, analysis_utils.read_csv_rows(path)))
 
     def test_cosine_plot_destinations_are_distinct(self):
         rows = self.two_families()

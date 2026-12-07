@@ -7,7 +7,7 @@ import unittest
 
 import yaml
 
-from scripts.generate_teacher_attention_config_grid import build_config_name
+from scripts.generate_config_grid import build_config_name
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,7 +41,7 @@ class ConfigCatalogTests(unittest.TestCase):
 
     def test_generator_import_has_no_filesystem_side_effects(self):
         with tempfile.TemporaryDirectory() as temp:
-            script = ROOT / "scripts/generate_teacher_attention_config_grid.py"
+            script = ROOT / "scripts/generate_config_grid.py"
             subprocess.run(
                 [sys.executable, "-c", "import runpy, sys; runpy.run_path(sys.argv[1])", str(script)],
                 cwd=temp, check=True, capture_output=True, text=True,
@@ -51,7 +51,7 @@ class ConfigCatalogTests(unittest.TestCase):
     def test_generated_grid_matches_preserved_config_contents(self):
         with tempfile.TemporaryDirectory() as temp:
             subprocess.run(
-                [sys.executable, str(ROOT / "scripts/generate_teacher_attention_config_grid.py"), "--output-dir", temp],
+                [sys.executable, str(ROOT / "scripts/generate_config_grid.py"), "--output-dir", temp],
                 cwd=temp, check=True, capture_output=True, text=True,
             )
             paths = list(Path(temp).rglob("*.yaml"))

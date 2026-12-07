@@ -14,7 +14,7 @@ import unittest
 import numpy as np
 import torch
 
-from scripts.run_teacher_attention_experiment import run_experiment
+from scripts.run_experiment import run_experiment
 from src.utils.config import load_config
 
 
@@ -76,10 +76,10 @@ class ExperimentTests(unittest.TestCase):
             env = dict(os.environ, MPLBACKEND="Agg", MPLCONFIGDIR=str(root / "mpl"),
                        OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
             commands = [
-                [sys.executable, str(ROOT / "scripts/run_teacher_attention_experiment.py"),
+                [sys.executable, str(ROOT / "scripts/run_experiment.py"),
                  "--config", str(EXAMPLE), "--alpha", "0.5", "--seed", "13",
                  "--save-root", str(sweep), "--run-name", "smoke"],
-                [sys.executable, str(ROOT / "scripts/aggregate_teacher_attention_sweep.py"),
+                [sys.executable, str(ROOT / "scripts/aggregate_sweep.py"),
                  "--sweep-dir", str(sweep)],
             ]
             for command in commands:

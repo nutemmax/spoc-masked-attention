@@ -4,7 +4,7 @@ Plots exploring the relationship between cosine similarity,
 train loss, population risk and generalisation gap, as a function
 of n_train, d and kappa_star.
 
-Run after aggregate_teacher_attention_sweep.py.
+Run after aggregate_sweep.py.
 
 Usage:
     python scripts/plot_generalization.py \
@@ -31,7 +31,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from crossing_utils import (
+from analysis_utils import (
     build_title_metadata,
     format_float_for_title,
     one_or_mixed,
@@ -856,7 +856,7 @@ def run(root: Path, output_dir: Path, no_title: bool) -> None:
     print(f"loaded {len(rows)} records")
 
     if not rows:
-        print("no data found — did you run aggregate_teacher_attention_sweep.py first?")
+        print("no data found — did you run aggregate_sweep.py first?")
         return
 
     groups: dict[tuple[str, float], list[dict]] = defaultdict(list)

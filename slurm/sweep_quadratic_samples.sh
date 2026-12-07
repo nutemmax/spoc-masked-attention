@@ -106,7 +106,7 @@ echo "task:         $TASK_ID"
 echo "Saving under: $SWEEP_DIR_REL"
 
 # ====== RUN ======
-"$PYTHON" -u scripts/run_teacher_attention_experiment.py \
+"$PYTHON" -u scripts/run_experiment.py \
   --config "$CONFIG_PATH" \
   --n-train "$NTRAIN" \
   --seed "$SEED" \

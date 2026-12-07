@@ -56,7 +56,7 @@ class SlurmScriptTests(unittest.TestCase):
                 result = self.run_script(name, self.config)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 args = self.calls()[-1]
-                self.assertEqual(args[:2], ["-u", "scripts/run_teacher_attention_experiment.py"])
+                self.assertEqual(args[:2], ["-u", "scripts/run_experiment.py"])
                 for option, value in (("--config", str(self.config)), ("--n-train", "24"), ("--seed", "17"), ("--save-root", "results/custom")):
                     self.assertEqual(args[args.index(option) + 1], value)
 

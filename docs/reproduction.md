@@ -7,8 +7,8 @@ included, so reproducing report figures requires those artifacts or new runs.
 ## Run and aggregate
 
 ```bash
-python scripts/run_teacher_attention_experiment.py --config configs/examples/cpu_smoke.yaml
-python scripts/aggregate_teacher_attention_sweep.py --sweep-dir results/cpu-smoke
+python scripts/run_experiment.py --config configs/examples/cpu_smoke.yaml
+python scripts/aggregate_sweep.py --sweep-dir results/cpu-smoke
 ```
 
 Each run stores its resolved configuration, metrics, training history, learned

@@ -22,7 +22,7 @@ Use Python 3.11 or later. From the repository root:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python scripts/run_teacher_attention_experiment.py --config configs/examples/cpu_smoke.yaml
+python scripts/run_experiment.py --config configs/examples/cpu_smoke.yaml
 ```
 
 The small CPU example saves metrics, training history, weights, and plots under

@@ -20,7 +20,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from crossing_utils import (
+from analysis_utils import (
     build_kappa_comparison_title,
     get_float,
     get_int,

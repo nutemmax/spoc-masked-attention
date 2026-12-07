@@ -8,7 +8,7 @@ For each masking scheme, this script saves one CSV file containing, for every
     Spearman corr(cos(S,S_star), -population_risk)
     Pearson  corr(cos(S,S_star), -population_risk)
 
-Run after aggregate_teacher_attention_sweep.py.
+Run after aggregate_sweep.py.
 
 Usage:
     python scripts/correlate_recovery_and_risk.py \
@@ -27,7 +27,7 @@ from typing import Any
 
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from crossing_utils import (
+from analysis_utils import (
     get_float,
     get_int,
     infer_metadata,
